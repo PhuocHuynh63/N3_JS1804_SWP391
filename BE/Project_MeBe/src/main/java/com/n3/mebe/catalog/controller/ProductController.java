@@ -25,14 +25,6 @@ public class ProductController {
 
     private final IProductService productService;
 
-
-
-    /**
-     * Request from Client
-     *
-     */
-
-    // Create a product
     @PostMapping(value = "/create_product", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> createProduct(@RequestPart("file") MultipartFile file, @RequestPart("product") String productJson) {
 
@@ -51,7 +43,6 @@ public class ProductController {
         return new ResponseEntity<>(responseData, HttpStatus.OK);
     }
 
-    // Update a product by id
     @PutMapping("/update_product={id}")
     public ResponseEntity<?> updateProduct(@PathVariable("id") int id,
                                            @RequestPart(value = "file", required = false) MultipartFile file,
@@ -76,58 +67,45 @@ public class ProductController {
         return productService.setStatus(prId, status);
     }
 
-    // Delete product by id
     @DeleteMapping("/delete/product_id={id}")
     String deleteProduct(@PathVariable("id") int id) {
         productService.deleteProduct(id);
         return "Product deleted";
     }
 
-    // Delete Real product by id
     @DeleteMapping("/delete_real/product_id={id}")
     String deleteProductReal(@PathVariable("id") int id) {
         productService.deleteProductReal(id);
         return "Product deleted real";
     }
 
-    /**
-     * Response to Client
-     *
-     */
-
-    // Response list product
     @GetMapping("/list")
     List<ProductResponse> listProduct() {
         return productService.getListProduct();
     }
 
-    // Response a product by id
     @GetMapping("/{id}")
     ProductResponse productById(@PathVariable("id") int id) {
         return productService.getProductByIdResponse(id);
     }
 
-    // Response product_subcategory
     @GetMapping("/list_subcate={slug}")
     List<ProductResponse> listProductBySubCate(@PathVariable("slug") String slug) {
         return productService.getProductResponseList(slug);
     }
 
-    // Response list a product by id or name
     @GetMapping("/search")
     List<ProductResponse> searchProduct(@RequestParam String name) {
         return productService.getListProductByName(name);
     }
 
-    // Response list a product sort by create at asc
     @GetMapping("/list/create_at_asc")
-    List<ProductResponse> sortCreatAtAsc() {
+    List<ProductResponse> sortCreatedAtAsc() {
         return productService.getListProductCreatedAtAsc();
     }
 
-    // Response list a product sort by create at desc
     @GetMapping("/list/create_at_desc")
-    List<ProductResponse> sortCreatAtDesc() {
+    List<ProductResponse> sortCreatedAtDesc() {
         return productService.getListProductCreatedAtDesc();
     }
 
@@ -138,10 +116,9 @@ public class ProductController {
 
     @GetMapping("/list/price_asc")
     List<ProductResponse> sortProductByPriceAsc() {
-        return productService.getListProductByPriceAcs();
+        return productService.getListProductByPriceAsc();
     }
 
-    // chua can
     @GetMapping("/list/sort_min_max")
     List<ProductResponse> sortProductByPriceAsc(@RequestParam BigDecimal min, @RequestParam BigDecimal max) {
         return productService.sortProductByPriceMinToMax(min, max);
@@ -161,5 +138,4 @@ public class ProductController {
     List<ProductResponse> getProductBestSeller() {
         return productService.getProductBestSeller();
     }
-
 }

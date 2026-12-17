@@ -60,6 +60,20 @@ Nhật ký refactor dự án Me&Be (BE: `BE/Project_MeBe`). Đọc file này đ�
 - [ ] 1.7 API phân trang + lọc bằng Specification cho product
 - [ ] 1.8 Tests
 
+## Clean code — Bước 1 (dọn rẻ, không đổi API)
+
+Hướng dẫn chung: `CLEAN_CODE_GUIDE.md`. Nhánh `refactor/clean-code-step1` (từ `main`).
+
+- [x] Xóa 224 marker `editor-fold`, khối `/** Request from Client */`, dòng trống thừa, khoảng trắng cuối dòng (script Node 1 lần, không lưu trong repo)
+- [x] Xóa code chết đã comment: `LoginController` (Google sign-in cũ), `LoginService.checkLogin` (user cứng `user1/123`)
+- [x] Xóa 73 import không dùng; xóa comment controller chỉ nhắc lại tên method (giữ comment giải thích hành vi)
+- [x] `System.out` / `printStackTrace` → `@Slf4j` (ProductService, SendMailService, CloudinaryService); `GlobalExceptionHandler` log lỗi 500
+- [x] Đổi tên nội bộ: field `iXxxRepository`/`iVoucherService`/`addressSerivce` → bỏ tiền tố `i`, `getListProductByPriceAcs`→`Asc`, `sortCreatAt*`→`sortCreatedAt*`, `saveGuessUserAddress`→`saveGuestAddress`, `code_order`→`orderCode`, `quanti`→`quantity`, `COMFIRMED_WISHLIST`→`CONFIRMED_WISHLIST`, `Address_*`→`ADDRESS_*`
+- [x] Xóa 8 `ErrorCode` không dùng (`USER_EXIST`, `PRODUCT_NAME_EXIST`, `PRODUCT_SKU_NO_EXIST`, `PRODUCT_ATTRIBUTE_*`, `INVENTORY_NO_EXIST`, `PRODUCT_QUANTITY_END`, `ORDER_DETAILS_NO_EXIST`)
+- Không đổi: URL, tên field JSON (`createAt`, `category_parent`...), cột DB. Đã kiểm tra bằng diff. 24/24 unit test pass.
+- Hoãn sang bước 2: `Date`→`Instant` (đổi format ngày trong JSON), Spotless (format lại toàn bộ code).
+- Lưu ý: `sed -i` trên Git Bash đổi file CRLF thành LF — dùng `perl -pi` để giữ CRLF.
+
 ## Cấu trúc module (sau bước 0.M)
 
 Gốc: `BE/Project_MeBe/src/main/java/com/n3/mebe/`. Mỗi module có `controller / service / service.impl / repository / entity / dto.request / dto.response / mapper`.

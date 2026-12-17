@@ -25,7 +25,6 @@ public interface IOrderRepository extends JpaRepository<Order, Integer> {
 
     List<Order> findByUserEmail(String email);
 
-
     Order findFirstByEmailOrderByCreatedAtAsc(String email);
 
     List<Order> findByUserPhoneNumber(String phoneNumber);

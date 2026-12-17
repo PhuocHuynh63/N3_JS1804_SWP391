@@ -5,7 +5,6 @@ import com.n3.mebe.catalog.dto.request.ProductRequest;
 import com.n3.mebe.catalog.dto.response.ProductResponse;
 import com.n3.mebe.catalog.entity.Product;
 import com.n3.mebe.catalog.entity.ProductStatus;
-import org.springframework.data.repository.query.Param;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -15,7 +14,6 @@ public interface IProductService {
     List<ProductResponse> getListProduct();
 
     Product getProductById(int id);
-
 
     ProductResponse getProductByIdResponse(int id);
 
@@ -41,7 +39,7 @@ public interface IProductService {
 
     List<ProductResponse> getListProductByPriceDesc();
 
-    List<ProductResponse> getListProductByPriceAcs();
+    List<ProductResponse> getListProductByPriceAsc();
 
     List<ProductResponse> sortProductByPriceMinToMax(BigDecimal min, BigDecimal max);
 

@@ -14,5 +14,4 @@ public interface IWishListService {
     List<WishListResponse> getWishListResponseByProductID(int productId);
 
     boolean addWishList(WishListRequest request);
-
 }

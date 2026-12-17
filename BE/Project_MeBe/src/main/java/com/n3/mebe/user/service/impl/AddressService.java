@@ -22,18 +22,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AddressService implements IAddressService {
 
-
     private final IAddressRepository addressRepository;
     private final IUserRepository userRepository;
 
     private final AddressMapper addressMapper;
 
-    /**
-     *  Request from Client
-     *
-     */
-
-    // <editor-fold default state="collapsed" desc="Create Address">
     @Override
     public boolean createAddress(int id,CreateAddressRequest request) {
 
@@ -43,10 +36,9 @@ public class AddressService implements IAddressService {
         List<Address> addresses = user.getListAddress();
         for (Address address : addresses) {
             if (address.getAddress().equals(request.getAddress())) {
-                throw new AppException(ErrorCode.Address_EXIST);
+                throw new AppException(ErrorCode.ADDRESS_EXIST);
             }
         }
-
 
         Address address = new Address();
 
@@ -57,21 +49,19 @@ public class AddressService implements IAddressService {
         addressRepository.save(address);
 
         return true;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Update Address">
     @Override
     public boolean updateAddress(int addressId, UpdateAddressRequest request) {
         boolean result = false;
         // Lấy ra địa chỉ dựa vào Id của địa chỉ
         Address address = addressRepository.findById(addressId)
-                .orElseThrow( () -> new AppException(ErrorCode.Address_NO_EXIST));
-
+                .orElseThrow( () -> new AppException(ErrorCode.ADDRESS_NO_EXIST));
 
         List<Address> addresses = address.getUser().getListAddress();
         for (Address address1 : addresses) {
             if (address.getAddress().equals(request.getAddress())) {
-                throw new AppException(ErrorCode.Address_EXIST);
+                throw new AppException(ErrorCode.ADDRESS_EXIST);
             }
         }
         if (!request.getAddress().equals(address.getAddress())){
@@ -81,38 +71,29 @@ public class AddressService implements IAddressService {
             result = true;
         }
         return result;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Update Default">
     @Override
     public boolean updateDefault(int addressId, boolean defaultValue) {
         boolean result = false;
         // Lấy ra địa chỉ dựa vào Id của địa chỉ
         Address address = addressRepository.findById(addressId)
-                .orElseThrow( () -> new AppException(ErrorCode.Address_NO_EXIST));
+                .orElseThrow( () -> new AppException(ErrorCode.ADDRESS_NO_EXIST));
         if (address.isDefault() != defaultValue){
             address.setDefault(defaultValue);
             addressRepository.save(address);
             result = true;
         }
         return result;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Delete Address">
     @Override
     public void deleteAddress(int addressId) {
         addressRepository.deleteAddressById(addressId);
-    }  // </editor-fold>
+    }
 
-    /**
-     * Response to Client
-     *
-     */
-
-    // <editor-fold default state="collapsed" desc="Get List Addresses of User">
     @Override
     public List<AddressResponse> getAddressesUser(int userId) {
         return addressMapper.toAddressResponseList(addressRepository.findByUserUserId(userId));
-    }// </editor-fold>
-
+    }
 }

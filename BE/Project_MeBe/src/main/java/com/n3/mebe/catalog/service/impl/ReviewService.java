@@ -34,20 +34,12 @@ public class ReviewService implements IReviewService {
 
     private final UserMapper userMapper;
 
-
     @Override
     public Review getReview(int id) {
         return reviewRepository.findById(id).orElseThrow(
                 () -> new AppException(ErrorCode.REVIEW_NOT_FOUND));
     }
 
-    /**
-     *  Request from Client
-     *
-     */
-
-
-    // <editor-fold default state="collapsed" desc="Create Review">
     @Override
     public Review addReview(ReviewRequest request) {
         Review review = new Review();
@@ -62,9 +54,8 @@ public class ReviewService implements IReviewService {
         review.setUpdateAt(now);
 
         return reviewRepository.save(review);
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Update Review">
     @Override
     public Review updateReview(int id, ReviewRequest request) {
         Review review = getReview(id);
@@ -76,32 +67,26 @@ public class ReviewService implements IReviewService {
 
         review.setUpdateAt(now);
 
-
         return reviewRepository.save(review);
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Delete Review">
     @Override
     public void deleteReview(int id) {
         reviewRepository.deleteById(id);
-    }// </editor-fold>
-
+    }
 
     /**
      *  Response from Client
      *
      */
 
-
-    // <editor-fold default state="collapsed" desc="Get Review By ID">
     @Override
     public ReviewResponse getReviewResponse(int id) {
         Review review = getReview(id);
         UserResponse userResponse = userMapper.toUserResponse(review.getUser());
         return reviewMapper.toResponse(review, userResponse);
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get Review By UserID">
     @Override
     public List<ReviewResponse> getReviewResponseByUserId(int userId) {
         List<Review> list = reviewRepository.findByUserUserId(userId);
@@ -114,10 +99,8 @@ public class ReviewService implements IReviewService {
         }
 
         return reviewResponseList;
-    }// </editor-fold>
+    }
 
-
-    // <editor-fold default state="collapsed" desc="Get Review By UserID">
     @Override
     public List<ReviewResponse> getReviewResponseByProductId(int prId) {
         List<Review> list = reviewRepository.findByProductProductId(prId);
@@ -129,5 +112,5 @@ public class ReviewService implements IReviewService {
         }
 
         return reviewResponseList;
-    }// </editor-fold>
+    }
 }

@@ -63,5 +63,4 @@ public class Product {
 
     @OneToMany(mappedBy = "product")
     private Set<Review> reviewsProducts;
-
 }

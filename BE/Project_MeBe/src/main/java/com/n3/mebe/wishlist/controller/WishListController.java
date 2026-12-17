@@ -16,7 +16,6 @@ public class WishListController {
 
     private final IWishListService wishListService;
 
-
     /**
      * Request from client
      *
@@ -24,7 +23,7 @@ public class WishListController {
     @PostMapping("/create")
     String createWishList(@RequestBody WishListRequest wishListRequest) {
         String msg;
-        
+
         if (wishListService.addWishList(wishListRequest)) {
             msg = "Create WishList successfully ";
         } else {
@@ -32,7 +31,6 @@ public class WishListController {
         }
         return msg;
     }
-
 
     /**
      * Response from client
@@ -49,10 +47,8 @@ public class WishListController {
         return wishListService.getWishListResponse(id);
     }
 
-    // L
     @GetMapping("/productId={id}")
     List<WishListResponse> getWishListByWLId(@PathVariable("id") int productId) {
         return wishListService.getWishListResponseByProductID(productId);
     }
-
 }

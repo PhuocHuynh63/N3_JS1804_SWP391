@@ -23,14 +23,11 @@ public class OrderDetailsService implements IOrderDetailsService {
 
     private final OrderDetailsMapper orderDetailsMapper;
 
-
     /**
      *  Response from Client
      *
      */
 
-
-    // <editor-fold default state="collapsed" desc="get Order Details by Order ID">
     @Override
     public List<OrderDetailsResponse> getOrderDetailsById(int orderId) {
 
@@ -42,7 +39,5 @@ public class OrderDetailsService implements IOrderDetailsService {
             responses.add(orderDetailsMapper.toResponse(orderDetail, orderResponse));
         }
         return responses;
-    }// </editor-fold>
-
-
+    }
 }

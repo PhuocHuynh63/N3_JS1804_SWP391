@@ -8,5 +8,4 @@ import org.springframework.stereotype.Repository;
 public interface IPaymentRepository extends JpaRepository<Payment, Integer> {
 
     Payment findByOrderOrderId(int ordId);
-
 }

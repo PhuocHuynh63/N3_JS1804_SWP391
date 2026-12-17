@@ -1,6 +1,5 @@
 package com.n3.mebe.shared.exception;
 
-
 public class AppException extends RuntimeException{
     private ErrorCode errorCode;
 

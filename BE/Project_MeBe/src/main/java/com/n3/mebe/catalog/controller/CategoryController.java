@@ -6,9 +6,7 @@ import com.n3.mebe.catalog.dto.request.CategoryRequest;
 import com.n3.mebe.shared.dto.ResponseData;
 import com.n3.mebe.catalog.dto.response.CategoryResponse;
 
-import com.n3.mebe.catalog.entity.Category;
 import com.n3.mebe.catalog.service.ICategoryService;
-import com.n3.mebe.catalog.service.impl.CategoryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,12 +18,6 @@ import java.util.List;
 public class CategoryController {
 
     private final ICategoryService categoryService;
-
-
-    /**
-     *  Request from Client
-     *
-     */
 
     @PostMapping("/create_cate")
     public ResponseEntity<?> createCategory(@RequestBody CategoryRequest request) {
@@ -64,11 +56,6 @@ public class CategoryController {
         categoryService.deleteCategory(id);
         return "Xóa thành công";
     }
-
-    /**
-     * Response to Client
-     *
-     */
 
     @GetMapping("/list")
     List<CategoryResponse> list() {

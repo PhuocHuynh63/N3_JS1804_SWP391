@@ -2,7 +2,6 @@ package com.n3.mebe.user.service.impl;
 
 import lombok.RequiredArgsConstructor;
 
-
 import com.n3.mebe.user.dto.request.*;
 import com.n3.mebe.user.dto.response.*;
 import com.n3.mebe.user.dto.response.UserForTrackingResponse;
@@ -28,7 +27,6 @@ import com.n3.mebe.voucher.repository.*;
 import com.n3.mebe.wishlist.repository.*;
 import com.n3.mebe.shared.storage.service.ICloudinaryService;
 import com.n3.mebe.user.service.IUserService;
-import com.n3.mebe.notification.service.impl.SendMailService;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,17 +36,16 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
 public class UserService implements IUserService {
 
-    private final IUserRepository iUserRepository;
+    private final IUserRepository userRepository;
 
-    private final IAddressRepository iAddressRepository;
+    private final IAddressRepository addressRepository;
 
-    private final IOrderRepository iOrderRepository;
+    private final IOrderRepository orderRepository;
 
     private final ICloudinaryService cloudinaryService;
     private final StringRedisTemplate stringRedisTemplate;
@@ -61,42 +58,36 @@ public class UserService implements IUserService {
 
     private final GuestMapper guestMapper;
 
-
-    // <editor-fold default state="collapsed" desc="Get User By Id">
     @Override
     public User getUserById(int id){
-        return iUserRepository.findById(id)
+        return userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.NO_USER_EXIST));
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="get User By Email">
     @Override
     public User getUserByEmail(String email) {
-        if(iUserRepository.existsByEmail(email)){
-            return iUserRepository.findByEmail(email);
+        if(userRepository.existsByEmail(email)){
+            return userRepository.findByEmail(email);
         }else{
             throw new AppException(ErrorCode.EMAIL_NO_EXIST);
         }
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get User By Username">
     public User getUserByUserName(String username){
-        User user = iUserRepository.findByUsername(username);
+        User user = userRepository.findByUsername(username);
         if(user == null){
             throw new AppException(ErrorCode.NO_USER_EXIST);
         }
         return user;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get List Addresses of User Response">
     public List<UserAddressResponse> getUserAddresses(int userId) {
-        return addressMapper.toUserAddressResponseList(iAddressRepository.findByUserUserId(userId));
-    }// </editor-fold>
+        return addressMapper.toUserAddressResponseList(addressRepository.findByUserUserId(userId));
+    }
 
-    // <editor-fold default state="collapsed" desc="Get List Orders For Tracking By UserID">
     private List<UserOrderForTrackingResponse> getOrdersForTrackingList(int userId) {
         // 1 query lấy đơn + chi tiết + sản phẩm (trước: 1 query cho mỗi đơn)
-        List<Order> list = iOrderRepository.findWithDetailsByUserId(userId);
+        List<Order> list = orderRepository.findWithDetailsByUserId(userId);
         List<UserOrderForTrackingResponse> orderResponseList = new ArrayList<>();
 
         for (Order order : list) {
@@ -109,9 +100,8 @@ public class UserService implements IUserService {
         }
 
         return orderResponseList;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get List OrderDetails For Tracking By OrderId">
     private List<UserOrderDetailsResponse> toOrderDetailsForTracking(List<OrderDetail> list) {
         List<UserOrderDetailsResponse> orderResponseList = new ArrayList<>();
 
@@ -127,9 +117,8 @@ public class UserService implements IUserService {
         }
 
         return orderResponseList;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Check Password Redis">
     private boolean checkPasswordRedis(String password) {
         String passwordKey = "password:" + password;
         String storedOtp = stringRedisTemplate.opsForValue().get(passwordKey);
@@ -142,23 +131,13 @@ public class UserService implements IUserService {
         } else {
             return false;
         }
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Invalidate Password">
     private void invalidatePassword(String password) {
         String passwordKey = "password:" + password;
         stringRedisTemplate.delete(passwordKey);
-    }// </editor-fold>
+    }
 
-
-
-
-    /**
-     *  Request from Client
-     *
-     */
-
-    // <editor-fold default state="collapsed" desc="Create User">
     @Override
     public boolean createUser(UserCreateRequest request){
         boolean check = false;
@@ -169,11 +148,11 @@ public class UserService implements IUserService {
         int point = 0;
         UserStatus status = UserStatus.ACTIVE;
 
-        if (iUserRepository.existsByEmail(request.getEmail())){
+        if (userRepository.existsByEmail(request.getEmail())){
             throw new AppException(ErrorCode.EMAIL_EXIST);
-        }else if (iUserRepository.existsByUsername(request.getUsername())){
+        }else if (userRepository.existsByUsername(request.getUsername())){
             throw new AppException(ErrorCode.USERNAME_EXIST);
-        }else if(iUserRepository.existsByPhoneNumber(request.getPhoneNumber())){
+        }else if(userRepository.existsByPhoneNumber(request.getPhoneNumber())){
             throw new AppException(ErrorCode.PHONE_NUMBER_EXIST);
         } else {
             user.setFirstName(request.getFirstName());
@@ -198,20 +177,19 @@ public class UserService implements IUserService {
             user.setUpdateAt(now);
             user.setDeleteAt(null);
 
-            iUserRepository.save(user);
+            userRepository.save(user);
             check = true;
         }
 
         return check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Create User Google">
     @Override
     public boolean createUserGoogle(GoogleUser request) {
         boolean check = false;
         if(request != null){
 
-            User user = iUserRepository.findByEmail(request.getEmail());
+            User user = userRepository.findByEmail(request.getEmail());
             if(user != null){
                 return true;
             }else {
@@ -234,22 +212,19 @@ public class UserService implements IUserService {
                 user.setPoint(point);
                 user.setStatus(status);
 
-
-
                 Date now = new Date();// lấy thời gian hiện tại
 
                 user.setCreateAt(now);
                 user.setUpdateAt(now);
                 user.setDeleteAt(null);
 
-                iUserRepository.save(user);
+                userRepository.save(user);
                 check = true;
             }
         }
         return check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Create User For Admin">
     @Override
     public boolean createUserForAdmin(UserCreateForAdminRequest request) {
         boolean check = false;
@@ -260,11 +235,11 @@ public class UserService implements IUserService {
         int point = 0;
         UserStatus status = UserStatus.ACTIVE;
 
-        if (iUserRepository.existsByEmail(request.getEmail())){
+        if (userRepository.existsByEmail(request.getEmail())){
             throw new AppException(ErrorCode.EMAIL_EXIST);
-        }else if (iUserRepository.existsByUsername(request.getUsername())){
+        }else if (userRepository.existsByUsername(request.getUsername())){
             throw new AppException(ErrorCode.USERNAME_EXIST);
-        }else if(iUserRepository.existsByPhoneNumber(request.getPhoneNumber())){
+        }else if(userRepository.existsByPhoneNumber(request.getPhoneNumber())){
             throw new AppException(ErrorCode.PHONE_NUMBER_EXIST);
         } else {
             user.setFirstName(request.getFirstName());
@@ -304,14 +279,13 @@ public class UserService implements IUserService {
             user.setUpdateAt(now);
             user.setDeleteAt(null);
 
-            iUserRepository.save(user);
+            userRepository.save(user);
             check = true;
         }
 
         return check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Update User By Id">
     @Override
     public boolean updateUserById(int id, UserUpdateRequest request){
         boolean check = false;
@@ -329,13 +303,12 @@ public class UserService implements IUserService {
         Date now = new Date();
         user.setUpdateAt(now);
 
-        iUserRepository.save(user);
+        userRepository.save(user);
         check = true;
 
         return check ;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Set Avatar">
     @Override
     public boolean setAvatar(int id, MultipartFile file) {
         boolean check = false;
@@ -346,14 +319,13 @@ public class UserService implements IUserService {
             User user = getUserById(id);
 
             user.setAvatar(urlAvatar);
-            iUserRepository.save(user);
+            userRepository.save(user);
             check = true;
         }
 
         return check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Update Guest To User">
     @Override
     public boolean updateGuestToUser(UserCreateRequest request){
         boolean check = false;
@@ -364,10 +336,10 @@ public class UserService implements IUserService {
         int point = 0;
         UserStatus status = UserStatus.ACTIVE;
         //check xem Username da ton tai chua
-        if (iUserRepository.existsByUsername(request.getUsername())) {
+        if (userRepository.existsByUsername(request.getUsername())) {
             throw new AppException(ErrorCode.USERNAME_EXIST);
         }else
-            if (!iUserRepository.existsByPhoneNumber(request.getPhoneNumber())) {
+            if (!userRepository.existsByPhoneNumber(request.getPhoneNumber())) {
                     user.setFirstName(request.getFirstName());
                     user.setLastName(request.getLastName());
                     //da check thanh cong khong co Username bi trung
@@ -387,16 +359,15 @@ public class UserService implements IUserService {
                     user.setCreateAt(now);
                     user.setUpdateAt(now);
                     user.setDeleteAt(null);
-                    iUserRepository.save(user);
+                    userRepository.save(user);
                     check = true;
             }else {
                 throw new AppException(ErrorCode.PHONE_NUMBER_EXIST);
             }
 
         return check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Update User By Id For Admin">
     @Override
     public boolean updateUserByIdForAdmin(int id, UserUpdateForAdminRequest request){
         boolean check = false;
@@ -420,14 +391,13 @@ public class UserService implements IUserService {
 
             Date now = new Date();
             user.setUpdateAt(now);
-            iUserRepository.save(user);
+            userRepository.save(user);
             check = true;
         }
 
         return  check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Update User Role By Id For Admin">
     @Override
     public boolean updateRoleForAdmin(int id, UserRole role){
         boolean check = false;
@@ -439,14 +409,13 @@ public class UserService implements IUserService {
 
             Date now = new Date();
             user.setUpdateAt(now);
-            iUserRepository.save(user);
+            userRepository.save(user);
             check = true;
         }
 
         return  check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Set Status User For Admin">
     @Override
     public boolean setStatusUserForAdmin(int id, UserStatus status) {
         boolean check = false;
@@ -455,19 +424,17 @@ public class UserService implements IUserService {
             user.setStatus(status);
             Date now = new Date();
             user.setUpdateAt(now);
-            iUserRepository.save(user);
+            userRepository.save(user);
             check = true;
         }
         return  check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Delete User By Id">
     @Override
     public void deleteUserById(int id){
-        iUserRepository.deleteById(id);
-    }// </editor-fold>
+        userRepository.deleteById(id);
+    }
 
-    // <editor-fold default state="collapsed" desc="Change Password">
     @Override
     public String changePassword(int id, String oldPassword, String newPassword) {
         User user = getUserById(id);
@@ -486,7 +453,7 @@ public class UserService implements IUserService {
                 //nếu còn hạn thì save mật khẩu mới và set lại status là active
                 user.setPassword(passwordEncoder.encode(newPassword));
                 user.setStatus(UserStatus.ACTIVE);
-                iUserRepository.save(user);
+                userRepository.save(user);
                 return "Thay đổi mật khẩu thành công";
             }
         }
@@ -494,33 +461,24 @@ public class UserService implements IUserService {
         // Nếu không là forgot thì xuống đây update mật khẩu
         if (check) {
             user.setPassword(passwordEncoder.encode(newPassword));
-            iUserRepository.save(user);
+            userRepository.save(user);
             msg = "Thay đổi mật khẩu thành công";
         }else{
             msg = "Mật khẩu cũ không khớp";
         }
         return msg;
-    }// </editor-fold>
+    }
 
-
-    /**
-     *  Response to Client
-     *
-     */
-
-    // <editor-fold default state="collapsed" desc="Get All User">
     @Override
     public List<UserResponse> getAllUser(){
-        return iUserRepository.findAll().stream().map(userMapper::toUserResponse).toList();
-    }// </editor-fold>
+        return userRepository.findAll().stream().map(userMapper::toUserResponse).toList();
+    }
 
-    // <editor-fold default state="collapsed" desc="Get User By Id Response">
     @Override
     public UserResponse getUserByIdResponse(int id){
         return userMapper.toUserResponse(getUserById(id));
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get User For Tracking By Id Response">
     @Override
     public UserForTrackingResponse getUserTrackingByIdResponse(int id) {
 
@@ -528,40 +486,31 @@ public class UserService implements IUserService {
         userResponse.setUserId(id);
         userResponse.setOrder(getOrdersForTrackingList(id));
         return userResponse;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get User By Username Response">
     @Override
     public UserResponse getUserByUserNameResponse(String username){
         return userMapper.toUserResponse(getUserByUserName(username));
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="get User By Email Response">
     @Override
     public UserResponse getUserByEmailResponse(String email) {
         return userMapper.toUserResponse(getUserByEmail(email));
     }
-    // </editor-fold>
 
-    // <editor-fold default state="collapsed" desc="get Guest By Email Response">
     @Override
     public GuestResponse getGuestByEmailResponse(String email) {
         //lấy ra user by email
-        Order order = iOrderRepository.findFirstByEmailOrderByCreatedAtAsc(email);
+        Order order = orderRepository.findFirstByEmailOrderByCreatedAtAsc(email);
 
         if(order == null){
             throw new AppException(ErrorCode.EMAIL_NO_EXIST);
         }
         return guestMapper.toGuestResponse(order);
     }
-    // </editor-fold>
 
-    // <editor-fold default state="collapsed" desc="search User By Name For Admin">
     @Override
     public List<UserResponse> searchUserByNameForAdmin(String name) {
-        return iUserRepository.findByName(name).stream().map(userMapper::toUserResponse).toList();
-    }// </editor-fold>
-
-
-
+        return userRepository.findByName(name).stream().map(userMapper::toUserResponse).toList();
+    }
 }

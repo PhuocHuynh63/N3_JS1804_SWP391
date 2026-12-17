@@ -3,7 +3,6 @@ package com.n3.mebe.wishlist.service.impl;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
-
 import com.n3.mebe.wishlist.dto.request.WishListRequest;
 import com.n3.mebe.wishlist.dto.response.WishListResponse;
 import com.n3.mebe.catalog.entity.Product;
@@ -33,7 +32,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class WishListService implements IWishListService {
 
-
     private final IWishListRepository wishListRepository;
 
     private final IUserService userService;
@@ -55,7 +53,6 @@ public class WishListService implements IWishListService {
                 productMapper.toResponse(wishList.getProduct()));
     }
 
-    // <editor-fold default state="collapsed" desc="get WishList Responses All">
     @Override
     public List<WishListResponse> getWishListResponsesAll() {
 
@@ -66,9 +63,8 @@ public class WishListService implements IWishListService {
             wishListResponses.add(toWishListResponse(wishList));
         }
         return wishListResponses;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get WishList Response By UserId">
     @Override
     public List<WishListResponse> getWishListResponse(int userId) {
 
@@ -79,9 +75,8 @@ public class WishListService implements IWishListService {
             wishListResponses.add(toWishListResponse(wishList));
         }
         return wishListResponses;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get WishList Response By productId and status Chờ thông báo">
     @Override
     public List<WishListResponse> getWishListResponseByProductID(int productId) {
         List<WishList> list = wishListRepository.findWishListsByProduct(productId, WishListStatus.WAITING);
@@ -91,9 +86,8 @@ public class WishListService implements IWishListService {
             wishListResponses.add(toWishListResponse(wishList));
         }
         return wishListResponses;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="add WishList">
     @Override
     public boolean addWishList(WishListRequest request) {
         boolean check = false;
@@ -124,8 +118,6 @@ public class WishListService implements IWishListService {
 
         return check;
     }
-// </editor-fold>
-
 
     private Date calculateEstimatedDate() {
         // Tính toán thời gian dự kiến dựa trên thông tin sản phẩm và các yếu tố khác
@@ -137,7 +129,6 @@ public class WishListService implements IWishListService {
         calendar.add(Calendar.DATE, 1); // Thêm 5 phút
         return calendar.getTime();
     }
-
 
     @Scheduled(cron = "0 0 0 * * ?", zone = "Asia/Ho_Chi_Minh")// Chạy hàng ngày vào lúc nửa đêm
     @Transactional // job chạy ngoài HTTP request -> không có OSIV, cần transaction để lazy-load
@@ -156,7 +147,4 @@ public class WishListService implements IWishListService {
             sendMailService.createSendEmailWishListNotifications(wishList);
         }
     }
-
-
-
 }

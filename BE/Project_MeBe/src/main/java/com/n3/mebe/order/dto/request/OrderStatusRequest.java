@@ -2,7 +2,6 @@ package com.n3.mebe.order.dto.request;
 
 import com.n3.mebe.order.entity.OrderStatus;
 
-
 import lombok.Data;
 
 @Data

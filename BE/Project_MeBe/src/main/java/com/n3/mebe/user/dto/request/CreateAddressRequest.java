@@ -12,5 +12,4 @@ public class CreateAddressRequest {
     private boolean isDefault;
     private String title;
     private String address;
-
 }

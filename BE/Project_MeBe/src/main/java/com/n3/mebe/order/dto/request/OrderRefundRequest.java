@@ -5,9 +5,7 @@ import com.n3.mebe.order.dto.request.OrderDetailsRequest;
 
 import lombok.Data;
 
-
 import java.util.List;
-
 
 @Data
 public class OrderRefundRequest {
@@ -17,5 +15,4 @@ public class OrderRefundRequest {
     private String note;
     private BigDecimal totalAmount;
     private List<OrderDetailsRequest> orderDetails;
-
 }

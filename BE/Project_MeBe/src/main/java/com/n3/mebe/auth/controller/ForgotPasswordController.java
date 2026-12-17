@@ -2,7 +2,6 @@ package com.n3.mebe.auth.controller;
 
 import lombok.RequiredArgsConstructor;
 
-import com.n3.mebe.notification.service.ISendMailService;
 import com.n3.mebe.notification.service.impl.SendMailService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

@@ -2,15 +2,11 @@ package com.n3.mebe.voucher.controller;
 
 import lombok.RequiredArgsConstructor;
 
-
-import com.n3.mebe.user.dto.request.CreateAddressRequest;
 import com.n3.mebe.voucher.dto.request.VoucherRequest;
 import com.n3.mebe.shared.dto.ResponseData;
-import com.n3.mebe.user.dto.response.AddressResponse;
 import com.n3.mebe.voucher.dto.response.VoucherResponse;
 import com.n3.mebe.voucher.service.IVoucherService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,19 +16,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class VoucherController {
 
-
-    private final IVoucherService iVoucherService;
-
+    private final IVoucherService voucherService;
 
     /**
      * Request from client
      *
      */
 
-    // Tạo voucher
     @PostMapping("/create")
     ResponseEntity<ResponseData> createVoucher(@RequestBody VoucherRequest request) {
-        boolean check = iVoucherService.createVoucher(request);
+        boolean check = voucherService.createVoucher(request);
         ResponseData responseData = new ResponseData();
         if (check) {
             responseData.setDescription("Tạo mã khuyến mãi thành công");
@@ -46,10 +39,9 @@ public class VoucherController {
         return ResponseEntity.status(responseData.getStatus()).body(responseData);
     }
 
-    // Update voucher
     @PutMapping("/update/vId={id}")
     ResponseEntity<ResponseData> updateVoucher(@PathVariable("id") int id, @RequestBody VoucherRequest request) {
-        boolean check = iVoucherService.updateVoucher(id,request);
+        boolean check = voucherService.updateVoucher(id,request);
         ResponseData responseData = new ResponseData();
         if (check) {
             responseData.setDescription("Chỉnh sửa mã khuyến mãi thành công");
@@ -63,10 +55,9 @@ public class VoucherController {
         return ResponseEntity.status(responseData.getStatus()).body(responseData);
     }
 
-    //Update active
     @PutMapping("/update/active/vId={id}")
     ResponseEntity<ResponseData> setActive(@PathVariable("id") int id, @RequestParam boolean status) {
-        boolean check = iVoucherService.setActive(id ,status);
+        boolean check = voucherService.setActive(id ,status);
         ResponseData responseData = new ResponseData();
         if (check) {
             responseData.setDescription("Chỉnh sửa mã khuyến mãi thành công");
@@ -80,10 +71,9 @@ public class VoucherController {
         return ResponseEntity.status(responseData.getStatus()).body(responseData);
     }
 
-    //Update public
     @PutMapping("/update/public/vId={id}")
     ResponseEntity<ResponseData> setPublic(@PathVariable("id") int id, @RequestParam boolean status) {
-        boolean check = iVoucherService.setPublic(id ,status);
+        boolean check = voucherService.setPublic(id ,status);
         ResponseData responseData = new ResponseData();
         if (check) {
             responseData.setDescription("Chỉnh sửa mã khuyến mãi thành công");
@@ -97,11 +87,9 @@ public class VoucherController {
         return ResponseEntity.status(responseData.getStatus()).body(responseData);
     }
 
-
-    //
     @GetMapping("/check_used")
     ResponseEntity<ResponseData> checkUsedVoucher(@RequestParam String code, @RequestParam int userId) {
-        boolean check = iVoucherService.checkUsedVoucher(code ,userId);
+        boolean check = voucherService.checkUsedVoucher(code ,userId);
         ResponseData responseData = new ResponseData();
         if (check) {
             responseData.setDescription("Mã khuyến mãi đã được sử dụng");
@@ -115,16 +103,14 @@ public class VoucherController {
         return ResponseEntity.status(responseData.getStatus()).body(responseData);
     }
 
-
     @DeleteMapping("/delete/vId={id}")
     ResponseEntity<ResponseData> setPublic(@PathVariable("id") int id) {
-        iVoucherService.deleteVoucher(id);
+        voucherService.deleteVoucher(id);
         ResponseData responseData = new ResponseData();
 
         responseData.setDescription("Xóa mã khuyến mãi thành công");
         responseData.setSuccess(true);
         responseData.setStatus(200);
-
 
         return ResponseEntity.status(responseData.getStatus()).body(responseData);
     }
@@ -134,28 +120,23 @@ public class VoucherController {
      *
      */
 
-    // Response All voucher
     @GetMapping("/list")
     List<VoucherResponse> getAllVoucher() {
-        return  iVoucherService.getListVoucherResponseAll();
+        return  voucherService.getListVoucherResponseAll();
     }
 
-    // Response voucher by ID
     @GetMapping("/vId={id}")
     VoucherResponse getVoucherById(@PathVariable("id") int vId) {
-        return  iVoucherService.getVoucherByIdResponse(vId);
+        return  voucherService.getVoucherByIdResponse(vId);
     }
 
-    // Response voucher by Code
     @GetMapping("/code")
     VoucherResponse getVoucherById(@RequestParam String code) {
-        return  iVoucherService.getVoucherByCodeResponse(code);
+        return  voucherService.getVoucherByCodeResponse(code);
     }
 
-    // Response voucher by Code
     @GetMapping("/search")
     List<VoucherResponse> searchVoucherByName(@RequestParam String name) {
-        return  iVoucherService.searchVoucherByName(name);
+        return  voucherService.searchVoucherByName(name);
     }
-
 }

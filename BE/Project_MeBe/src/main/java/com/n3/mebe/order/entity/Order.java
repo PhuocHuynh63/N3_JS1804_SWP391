@@ -16,7 +16,6 @@ import lombok.experimental.FieldDefaults;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Set;
 
 @Entity
 @Getter

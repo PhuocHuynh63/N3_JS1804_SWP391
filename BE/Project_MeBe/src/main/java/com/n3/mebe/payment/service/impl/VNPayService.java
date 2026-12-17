@@ -30,8 +30,6 @@ public class VNPayService {
 
     private final VNPayProperties vnPayProperties;
 
-
-    // <editor-fold default state="collapsed" desc="createPaymentUrl">
     @Transactional
     public PaymentResponse createPaymentUrl(OrderRequest orderRequest) throws UnsupportedEncodingException, JsonProcessingException {
 
@@ -59,7 +57,6 @@ public class VNPayService {
         vnp_Params.put("vnp_OrderType", orderType);
 
         vnp_Params.put("vnp_Locale", "vn");
-
 
         // Lưu OrderRequest vào Redis
         String orderRequestId = UUID.randomUUID().toString();
@@ -109,11 +106,7 @@ public class VNPayService {
         String vnp_SecureHash = VNPayUtils.hmacSHA512(vnPayProperties.secretKey(), hashData.toString());
         queryUrl += "&vnp_SecureHash=" + vnp_SecureHash;
 
-
-
-
 //        queryUrl += "&orderRequestId=" + URLEncoder.encode(orderRequestId, StandardCharsets.UTF_8);
-
 
         // Thay vì thêm orderRequestId vào URL, chúng ta sẽ trả về nó trong response
         PaymentResponse paymentResponse = new PaymentResponse();
@@ -127,10 +120,8 @@ public class VNPayService {
         String paymentKey = "payment:" + paymentResponse.getPaymentID();
         redisTemplate.opsForValue().set(paymentKey, "Pending", 15, TimeUnit.MINUTES);
 
-
         return  paymentResponse;
-    }// </editor-fold>
-
+    }
 
     public boolean handleVNPayResponse(Map<String, String> vnp_Params) {
         String vnp_SecureHash = vnp_Params.remove("vnp_SecureHash");
@@ -142,7 +133,6 @@ public class VNPayService {
             hashData.setLength(hashData.length() - 1);
         }
 
-
         String responseCode = vnp_Params.get("vnp_ResponseCode");
         if("00".equals(responseCode)){
             return true; // Thanh toán thành công nếu responseCode là "00"
@@ -150,9 +140,4 @@ public class VNPayService {
             return false; // Xử lý logic khi thanh toán thất bại
         }
     }
-
-
-
-
-
 }

@@ -11,9 +11,7 @@ public class ReviewMapper {
 
     private final ModelMapper modelMapper;
 
-
     private final ProductMapper productMapper;
-
 
     public ReviewMapper(ModelMapper modelMapper, ProductMapper productMapper) {
 

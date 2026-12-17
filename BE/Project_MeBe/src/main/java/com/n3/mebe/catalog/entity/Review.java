@@ -39,5 +39,4 @@ public class Review {
 
     @Column(name = "update_at")
     private Date updateAt;
-
 }

@@ -8,7 +8,6 @@ import lombok.Setter;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
-import java.util.Set;
 
 @Entity
 @Getter
@@ -46,7 +45,6 @@ public class Voucher {
     @Column(name = "max_discount")
     private BigDecimal maxDiscount;
 
-
     @Column(name = "is_active")
     private boolean isActive;
 
@@ -64,5 +62,4 @@ public class Voucher {
 
     @Column(name = "update_at")
     private Date updateAt;
-
 }

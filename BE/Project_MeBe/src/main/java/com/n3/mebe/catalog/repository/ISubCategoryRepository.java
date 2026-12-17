@@ -19,6 +19,4 @@ public interface ISubCategoryRepository extends JpaRepository<SubCategory, Integ
     List<SubCategory> findByCategory(Category subCateName);
 
     List<SubCategory> findBySlug(String slug);
-
-
 }

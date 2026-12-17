@@ -4,7 +4,6 @@ import com.n3.mebe.user.entity.UserRole;
 import com.n3.mebe.user.entity.UserStatus;
 import lombok.RequiredArgsConstructor;
 
-
 import com.n3.mebe.user.dto.request.UserCreateForAdminRequest;
 import com.n3.mebe.user.dto.request.UserCreateRequest;
 import com.n3.mebe.user.dto.request.UserUpdateForAdminRequest;
@@ -18,7 +17,6 @@ import com.n3.mebe.notification.service.ISendMailService;
 
 import com.n3.mebe.user.service.IUserService;
 import jakarta.validation.Valid;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -34,13 +32,6 @@ public class UserController {
     private final IUserService userService;
 
     private final ISendMailService sendMailService;
-
-
-
-    /**
-     *  Request from Client
-     *
-     */
 
     //sign up user
     //Đăng ký thành công gửi Email thông báo
@@ -60,7 +51,6 @@ public class UserController {
         }
         return ResponseEntity.status(responseData.getStatus()).body(responseData);
     }
-
 
     @PostMapping("/admin/signup")
     public ResponseEntity<ResponseData> createUserForAdmin(@RequestBody @Valid UserCreateForAdminRequest request) {
@@ -94,7 +84,6 @@ public class UserController {
         return ResponseEntity.status(responseData.getStatus()).body(responseData);
     }
 
-    // API to check OTP
     @PostMapping("/check_otp")
     public ResponseEntity<String> checkOtp(@RequestParam String otp) {
         boolean isValid = sendMailService.checkOtp(otp);
@@ -105,7 +94,6 @@ public class UserController {
         }
     }
 
-    //Update guest to user
     @PostMapping("/signup_guest")
     public ResponseEntity<ResponseData> updateGuestToUser(@RequestBody @Valid UserCreateRequest request) {
         boolean check = userService.updateGuestToUser(request);
@@ -122,8 +110,6 @@ public class UserController {
         return ResponseEntity.status(responseData.getStatus()).body(responseData);
     }
 
-
-    //Update user by id
     @PutMapping("/update/{user_id}")
     public String updateUserById(@PathVariable("user_id") int user_id, @RequestBody UserUpdateRequest request) {
         String msg;
@@ -136,7 +122,6 @@ public class UserController {
         return msg;
     }
 
-    //Update user by id
     @PutMapping(value = "/update_avatar/{user_id}" , consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String setAvatar(@PathVariable("user_id") int user_id, @RequestPart("file") MultipartFile file) {
         String msg;
@@ -149,8 +134,6 @@ public class UserController {
         return msg;
     }
 
-
-    //Update user by id for admin
     @PutMapping("/update_admin/uId={user_id}")
     public String updateUserForAdmin(@PathVariable("user_id") int user_id, @RequestBody UserUpdateForAdminRequest request) {
         String msg;
@@ -196,25 +179,17 @@ public class UserController {
         return msg;
     }
 
-    //Delete user by id
     @DeleteMapping("/delete/{user_id}")
     public String deleteUser(@PathVariable("user_id") int user_id) {
         userService.deleteUserById(user_id);
         return "User have been deleted";
     }
 
-    /**
-     *  Response to Client
-     *
-     */
-
-    //Response list user
     @GetMapping("/list")
     public List<UserResponse> getUserList() {
         return userService.getAllUser();
     }
 
-    //Response a user by id
     @GetMapping("/{user_id}")
     public UserResponse getUser(@PathVariable("user_id") int user_id) {
 
@@ -234,7 +209,6 @@ public class UserController {
         return userService.getUserByEmailResponse(email);
     }
 
-
     // Lấy ra guest từng đặt hàng bằng email có trong order
     @GetMapping("/check_email_guest")
     public GuestResponse getGuestByEmail(@RequestParam String email) {
@@ -246,10 +220,8 @@ public class UserController {
         return userService.getUserTrackingByIdResponse(userId);
     }
 
-
     @GetMapping("/search_name")
     public List<UserResponse> searchByNameForAdmin(@RequestParam String name) {
         return userService.searchUserByNameForAdmin(name);
     }
-
 }

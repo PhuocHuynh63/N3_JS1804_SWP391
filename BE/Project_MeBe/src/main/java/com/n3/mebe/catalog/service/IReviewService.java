@@ -8,7 +8,6 @@ import java.util.List;
 
 public interface IReviewService {
 
-
     Review getReview(int id);
 
     ReviewResponse getReviewResponse(int id);

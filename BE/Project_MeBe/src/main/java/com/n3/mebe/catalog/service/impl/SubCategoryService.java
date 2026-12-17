@@ -2,7 +2,6 @@ package com.n3.mebe.catalog.service.impl;
 
 import lombok.RequiredArgsConstructor;
 
-
 import com.n3.mebe.catalog.dto.request.SubCategoryRequest;
 import com.n3.mebe.catalog.dto.response.SubCategoryResponse;
 import com.n3.mebe.catalog.entity.Category;
@@ -32,20 +31,12 @@ public class SubCategoryService implements ISubCategoryService {
 
     private final SubCategoryMapper subCategoryMapper;
 
-
-    // <editor-fold default state="collapsed" desc="get SubCategory By Id">
     @Override
     public SubCategory getSubCategoryById(int subCateId) {
         return subCategoryRepository.findById(subCateId)
                 .orElseThrow(() -> new AppException(ErrorCode.SUB_CATEGORY_ID_NO_EXIST));
-    }// </editor-fold>
+    }
 
-    /**
-     *  Request from Client
-     *
-     */
-
-    // <editor-fold default state="collapsed" desc="Create SubCategory">
     @Transactional
     @Override
     public boolean createSubCategory(MultipartFile img1, MultipartFile img2, SubCategoryRequest request) {
@@ -67,7 +58,6 @@ public class SubCategoryService implements ISubCategoryService {
         }else {
             urlImg2 = "https://newhorizonindia.edu/nhengineering/innovation/wp-content/uploads/2020/01/default-placeholder.png";
         }
-
 
         if (category != null){
             SubCategory subCategory = new SubCategory();
@@ -97,9 +87,8 @@ public class SubCategoryService implements ISubCategoryService {
             throw new AppException(ErrorCode.CATEGORY_NO_EXIST);
         }
         return check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Update SubCategory">
     @Transactional
     @Override
     public boolean updateSubCategory(int id, MultipartFile img1, MultipartFile img2 ,SubCategoryRequest request) {
@@ -147,27 +136,18 @@ public class SubCategoryService implements ISubCategoryService {
             throw new AppException(ErrorCode.CATEGORY_NO_EXIST);
         }
         return check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Delete SubCategory">
     @Override
     public void deleteSubCategory(int subCategoryId) {
         subCategoryRepository.deleteById(subCategoryId);
-    }// </editor-fold>
+    }
 
-
-    /**
-     *  Response to Client
-     *
-     */
-
-    // <editor-fold default state="collapsed" desc="Get SubCategories Response">
     @Override
     public List<SubCategoryResponse> getSubCategoriesResponse() {
         return subCategoryMapper.toResponseList(subCategoryRepository.findAll());
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get SubCategories Response By cateParent Name">
     @Override
     public List<SubCategoryResponse> getSubCategoriesResponse(String categoryParentName) {
 
@@ -175,18 +155,16 @@ public class SubCategoryService implements ISubCategoryService {
 
         List<SubCategory> subCategories = subCategoryRepository.findByCategory(category);
         return subCategoryMapper.toResponseList(subCategories);
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get SubCategories Response By Slug">
         @Override
         public List<SubCategoryResponse> getSubCategoriesBySlug(String slug) {
         List<SubCategory> subCategories = subCategoryRepository.findBySlug(slug);
         return subCategoryMapper.toResponseList(subCategories);
-        }// </editor-fold>
+        }
 
-    // <editor-fold default state="collapsed" desc="get SubCategories By Id Response">
     @Override
     public SubCategoryResponse getSubCategoriesByIdResponse(int subCateId) {
         return subCategoryMapper.toResponse(getSubCategoryById(subCateId));
-    }// </editor-fold>
+    }
 }
