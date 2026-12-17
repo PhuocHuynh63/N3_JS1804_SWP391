@@ -12,5 +12,4 @@ public class OrderDetailsRequest {
     private int quantity;
     private BigDecimal price;
     private BigDecimal salePrice;
-
 }

@@ -2,8 +2,6 @@ package com.n3.mebe.user.dto.response;
 
 import com.n3.mebe.order.entity.OrderStatus;
 
-
-import com.n3.mebe.voucher.entity.Voucher;
 import lombok.Data;
 
 import java.util.Date;
@@ -15,5 +13,4 @@ public class UserOrderForTrackingResponse {
     private OrderStatus status;
     private Date createdAt;
     List<UserOrderDetailsResponse> items;
-
 }

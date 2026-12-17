@@ -14,5 +14,4 @@ public class AddressResponse {
     private boolean isDefault;
     private String title;
     private String address;
-
 }

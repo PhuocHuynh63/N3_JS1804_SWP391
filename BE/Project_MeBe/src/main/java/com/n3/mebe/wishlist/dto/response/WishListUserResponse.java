@@ -1,10 +1,8 @@
 package com.n3.mebe.wishlist.dto.response;
 
-
 import lombok.Data;
 
 import java.util.Date;
-
 
 @Data
 public class WishListUserResponse {
@@ -18,6 +16,4 @@ public class WishListUserResponse {
     private Date birthOfDate;
     private String phoneNumber;
     private int point;
-
-
 }

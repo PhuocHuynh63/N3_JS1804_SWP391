@@ -42,5 +42,4 @@ public class ReviewController {
     List<ReviewResponse> getReviewByProductId(@PathVariable("id") int id) {
         return reviewService.getReviewResponseByProductId(id);
     }
-
 }

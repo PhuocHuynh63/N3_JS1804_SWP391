@@ -1,6 +1,5 @@
 package com.n3.mebe.user.dto.response;
 
-
 import lombok.Data;
 
 @Data
@@ -9,5 +8,4 @@ public class UserAddressResponse {
     private boolean isDefault;
     private String title;
     private String address;
-
 }

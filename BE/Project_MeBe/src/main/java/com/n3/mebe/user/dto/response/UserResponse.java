@@ -3,14 +3,10 @@ package com.n3.mebe.user.dto.response;
 import com.n3.mebe.user.entity.UserRole;
 import com.n3.mebe.user.entity.UserStatus;
 
-
-import jakarta.persistence.Column;
 import lombok.Data;
 
 import java.util.Date;
 import java.util.List;
-
-
 
 @Data
 public class UserResponse {
@@ -33,5 +29,4 @@ public class UserResponse {
     private Date deleteAt;
     private List<UserAddressResponse> listAddress;
     private List<UserOrderResponse> order;
-
 }

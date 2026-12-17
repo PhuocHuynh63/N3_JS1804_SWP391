@@ -4,12 +4,10 @@ import lombok.RequiredArgsConstructor;
 
 import com.n3.mebe.user.dto.request.CreateAddressRequest;
 import com.n3.mebe.user.dto.request.UpdateAddressRequest;
-import com.n3.mebe.user.dto.request.UserCreateRequest;
 import com.n3.mebe.shared.dto.ResponseData;
 import com.n3.mebe.user.dto.response.AddressResponse;
 import com.n3.mebe.user.entity.Address;
 import com.n3.mebe.user.service.IAddressService;
-import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AddressController {
 
-    private final IAddressService addressSerivce;
+    private final IAddressService addressService;
 
     /**
      * Request from client
@@ -31,7 +29,7 @@ public class AddressController {
     ResponseEntity<ResponseData> createAddress(
             @RequestBody CreateAddressRequest request,
             @PathVariable("userId") int userId) {
-        boolean check = addressSerivce.createAddress(userId, request);
+        boolean check = addressService.createAddress(userId, request);
         ResponseData responseData = new ResponseData();
         if (check) {
             responseData.setDescription("Address created successfully");
@@ -48,7 +46,7 @@ public class AddressController {
     @PutMapping("/update/{id}")
     ResponseEntity<ResponseData> updateAddress(@RequestBody UpdateAddressRequest request,
             @PathVariable("id") int addressId) {
-        boolean check = addressSerivce.updateAddress(addressId, request);
+        boolean check = addressService.updateAddress(addressId, request);
         ResponseData responseData = new ResponseData();
         if (check) {
             responseData.setDescription("Address update successfully");
@@ -64,7 +62,7 @@ public class AddressController {
 
     @PutMapping("/update/default/{id}")
     ResponseEntity<ResponseData> updateDef(@PathVariable("id") int addressId, @RequestParam boolean defaultValue) {
-        boolean check = addressSerivce.updateDefault(addressId, defaultValue);
+        boolean check = addressService.updateDefault(addressId, defaultValue);
         ResponseData responseData = new ResponseData();
         if (check) {
             responseData.setDescription("Set default successfully");
@@ -80,7 +78,7 @@ public class AddressController {
 
     @DeleteMapping("/delete/{id}")
     ResponseEntity<ResponseData> deleteAddress(@PathVariable("id") int addressId) {
-        addressSerivce.deleteAddress(addressId);
+        addressService.deleteAddress(addressId);
         ResponseData responseData = new ResponseData();
         responseData.setDescription("Address delete successfully");
         responseData.setSuccess(true);
@@ -93,9 +91,8 @@ public class AddressController {
      *
      */
 
-    // Response address by user ID
     @GetMapping("/list/{userId}")
     List<AddressResponse> getAddressByUserId(@PathVariable("userId") int id) {
-        return addressSerivce.getAddressesUser(id);
+        return addressService.getAddressesUser(id);
     }
 }

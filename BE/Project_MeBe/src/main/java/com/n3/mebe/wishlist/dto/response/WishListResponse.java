@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import com.n3.mebe.wishlist.entity.WishListStatus;
 
 import com.n3.mebe.catalog.dto.response.ProductResponse;
-import com.n3.mebe.catalog.entity.Product;
 import lombok.Data;
 
 import java.util.Date;

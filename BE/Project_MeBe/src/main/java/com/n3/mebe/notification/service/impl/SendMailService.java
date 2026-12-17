@@ -1,6 +1,7 @@
 package com.n3.mebe.notification.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import com.n3.mebe.notification.dto.GmailSendResponse;
 import com.n3.mebe.order.entity.Order;
@@ -26,12 +27,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SendMailService implements ISendMailService {
     private final MailService mailService;
 
-    private final IUserRepository iUserRepository;
+    private final IUserRepository userRepository;
 
     private final UserService userService;
     private final IOrderDetailsRepository orderDetailsRepository;
@@ -40,7 +42,6 @@ public class SendMailService implements ISendMailService {
 
     private final IOrderRepository orderRepository;
 
-    // <editor-fold default state="collapsed" desc="create Send Email Forgot">
     @Override
     public boolean createSendEmailForgot(String email) {
         try {
@@ -55,7 +56,7 @@ public class SendMailService implements ISendMailService {
             String encodedPassword = encoder.encode(password);
             user.setPassword(encodedPassword);
             user.setStatus(UserStatus.FORGOT_PASSWORD);
-            iUserRepository.save(user);
+            userRepository.save(user);
 
             Map<String, Object> props = new HashMap<>();
             props.put("firstName", user.getFirstName());
@@ -68,25 +69,21 @@ public class SendMailService implements ISendMailService {
             String passwordKey = "password:" + password;
             stringRedisTemplate.opsForValue().set(passwordKey, password, 15, TimeUnit.MINUTES);
 
-
             mailService.sendHtmlMail(response, ConstEmail.TEMPLATE_FILE_NAME.CLIENT_REGISTER);
             return true;
         } catch (MessagingException exp){
-            exp.printStackTrace();
+            log.error("Gửi email thất bại", exp);
         }
         return false;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="create Send Email Verify Order">
     @Override
     public boolean createSendEmailVerifyOrder(Order order) {
         try {
             GmailSendResponse response = new GmailSendResponse();
 
-
             response.setTo(order.getEmail());
             response.setSubject(ConstEmail.SEND_MAIL_SUBJECT.VERIFY_ORDER);
-
 
             Map<String, Object> props = new HashMap<>();
             props.put("firstName", order.getFirstName());
@@ -101,26 +98,24 @@ public class SendMailService implements ISendMailService {
             mailService.sendHtmlMail(response, ConstEmail.TEMPLATE_FILE_NAME.VERIFY_ORDER);
             return true;
         } catch (MessagingException exp) {
-            exp.printStackTrace();
+            log.error("Gửi email thất bại", exp);
         }
         return false;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="create Send Email WishLish Confirmation">
     @Override
     public boolean createSendEmailWishListConfirmation(User user, WishList wishList) {
         try {
             GmailSendResponse response = new GmailSendResponse();
 
             response.setTo(user.getEmail());
-            response.setSubject(ConstEmail.SEND_MAIL_SUBJECT.COMFIRMED_WISHLIST);
+            response.setSubject(ConstEmail.SEND_MAIL_SUBJECT.CONFIRMED_WISHLIST);
 
             Map<String, Object> props = new HashMap<>();
             props.put("firstName", user.getFirstName());
             props.put("lastName", user.getLastName());
             props.put("email", user.getEmail());
             props.put("status", wishList.getStatus().getLabel());
-
 
             props.put("wishListId", wishList.getWishlistId());
             props.put("estimatedDate", wishList.getEstimatedDate());
@@ -133,15 +128,14 @@ public class SendMailService implements ISendMailService {
             props.put("totalAmount", wishList.getTotalAmount());
             response.setProps(props);
 
-            mailService.sendHtmlMail(response, ConstEmail.TEMPLATE_FILE_NAME.COMFIRMED_WISHLIST);
+            mailService.sendHtmlMail(response, ConstEmail.TEMPLATE_FILE_NAME.CONFIRMED_WISHLIST);
             return true;
         } catch (MessagingException exp) {
-            exp.printStackTrace();
+            log.error("Gửi email thất bại", exp);
         }
         return false;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="create Send Email WishLish Notifications">
     @Override
     public boolean createSendEmailWishListNotifications(WishList wishList) {
         try {
@@ -169,12 +163,11 @@ public class SendMailService implements ISendMailService {
             mailService.sendHtmlMail(response, ConstEmail.TEMPLATE_FILE_NAME.NOTIFICATION_WISHLIST);
             return true;
         } catch (MessagingException exp) {
-            exp.printStackTrace();
+            log.error("Gửi email thất bại", exp);
         }
         return false;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="send Otp Check Email Exist">
     @Override
     public boolean sendOtpCheckEmailExist(String email) {
         try {
@@ -183,7 +176,7 @@ public class SendMailService implements ISendMailService {
             // ở đây là guest
             Order order = orderRepository.findFirstByEmailOrderByCreatedAtAsc(email);
 
-            if(iUserRepository.existsByEmail(email)){
+            if(userRepository.existsByEmail(email)){
                 throw new AppException(ErrorCode.EMAIL_HAVE_ACCOUNT);
             }
 
@@ -209,11 +202,10 @@ public class SendMailService implements ISendMailService {
             mailService.sendHtmlMail(response, ConstEmail.TEMPLATE_FILE_NAME.OTP_SEND);
             return true;
         } catch (MessagingException exp){
-            exp.printStackTrace();
+            log.error("Gửi email thất bại", exp);
         }
         return false;
-    }// </editor-fold>
-
+    }
 
     // Method to check OTP
     @Override
@@ -236,8 +228,6 @@ public class SendMailService implements ISendMailService {
         stringRedisTemplate.delete(otpKey);
     }
 
-
-    // <editor-fold default state="collapsed" desc="send Mail Create Success">
     @Override
     public boolean sendMailCreateSuccess(String email) {
         try {
@@ -257,14 +247,11 @@ public class SendMailService implements ISendMailService {
             props.put("lastName", user.getLastName());
             response.setProps(props);
 
-
             mailService.sendHtmlMail(response, ConstEmail.TEMPLATE_FILE_NAME.CREATE_USER_SUCCESS);
             return true;
         } catch (MessagingException exp){
-            exp.printStackTrace();
+            log.error("Gửi email thất bại", exp);
         }
         return false;
-    }// </editor-fold>
-
-
+    }
 }

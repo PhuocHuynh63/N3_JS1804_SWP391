@@ -45,16 +45,6 @@ public class OrderController {
     @Value("${app.frontend-url}")
     private final String frontendUrl;
 
-    /**
-     * Request from Client
-     *
-     */
-
-
-
-
-
-    // Create order vnpay
     @GetMapping("/create_vnpay")
     public void createOrderByVNPay(
             @RequestParam Map<String, String> vnp_Params,
@@ -127,8 +117,6 @@ public class OrderController {
         }
     }
 
-
-    // Create order cod
     @PostMapping("/create_cod")
     public ResponseEntity<TransactionStatusDTO> createOrderByCOD(@RequestBody OrderRequest orderRequest, HttpServletResponse response) throws IOException {
         TransactionStatusDTO transactionStatusDTO = new TransactionStatusDTO();
@@ -156,53 +144,41 @@ public class OrderController {
         return ResponseEntity.status(success ? HttpStatus.OK : HttpStatus.BAD_REQUEST).body(transactionStatusDTO);
     }
 
-    // Update order by id
     @PutMapping("/update/orId={id}")
     public OrderResponse updateOrder(@PathVariable("id") int orId, @RequestBody OrderRequest orderRequest) {
         return orderService.updateOrder(orId, orderRequest);
     }
 
-    // Update order by id
     @PutMapping("/refund")
     public OrderResponse refundOrder(@RequestBody OrderRefundRequest request) {
         return orderService.refundOrder(request);
     }
 
-    // Cancel order by id
     @PutMapping("/cancel/orId={id}")
     public String cancelOrder(@PathVariable("id") int id, @RequestBody CancelOrderRequest request) {
         return orderService.cancelOrder(id, request);
     }
 
-    // Cancel order by id
     @PutMapping("/status")
     public String setStatusOrder(@RequestBody OrderStatusRequest request) {
         return orderService.setStatusOrder(request);
     }
-
-    /**
-     * Response to Client
-     *
-     */
 
     @GetMapping("/list")
     public List<OrderResponse> getOrdersList() {
         return orderService.getOrdersList();
     }
 
-    //search Order by Email
     @GetMapping("/search_order/email/")
     public List<OrderResponse> searchOrderEmail(@RequestParam String email) {
         return orderService.getOrdersListEmail(email);
     }
 
-    //search Order by phone number
     @GetMapping("/search_order/phone/")
     public List<OrderResponse> searchOrder(@RequestParam String phone) {
         return orderService.getOrdersListPhone(phone);
     }
 
-    //search Order by id
     @GetMapping("/oId={id}")
     public OrderResponse getOrderByID(@PathVariable("id") int orderId) {
         return orderService.getOrderResponse(orderId);
@@ -212,7 +188,4 @@ public class OrderController {
     public OrderResponse getOrderByCode(@PathVariable("code") String code) {
         return orderService.getOrderCodeResponse(code);
     }
-
-
-
 }

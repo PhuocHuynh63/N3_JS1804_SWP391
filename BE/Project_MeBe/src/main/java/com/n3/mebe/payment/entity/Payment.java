@@ -9,9 +9,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 
-
 import java.util.Date;
-import java.util.Set;
 
 @Entity
 @Getter
@@ -48,6 +46,4 @@ public class Payment {
 
     @Column(name = "updated_at")
     private Date updateAt;
-
-
 }

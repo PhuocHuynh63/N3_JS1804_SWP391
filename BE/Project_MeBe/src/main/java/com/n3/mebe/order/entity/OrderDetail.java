@@ -36,5 +36,4 @@ public class OrderDetail {
 
     @JoinColumn(name = "sale_price")
     private BigDecimal salePrice;
-
 }

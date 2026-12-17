@@ -2,16 +2,12 @@ package com.n3.mebe.payment.controller;
 
 import lombok.RequiredArgsConstructor;
 
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.n3.mebe.shared.dto.TransactionStatusDTO;
 import com.n3.mebe.order.dto.request.OrderRequest;
 
-
 import com.n3.mebe.payment.dto.response.PaymentResponse;
 
-
-import com.n3.mebe.catalog.service.impl.ProductService;
 import com.n3.mebe.payment.service.impl.VNPayService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,10 +24,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class VnpayController {
 
-
     private final VNPayService paymentService;
-
-
 
     @PostMapping("/create")
     ResponseEntity<?> createPayment(@RequestBody OrderRequest request) throws UnsupportedEncodingException, JsonProcessingException {
@@ -54,7 +47,6 @@ public class VnpayController {
                 .map(entry -> entry.getKey() + "=" + entry.getValue())
                 .collect(Collectors.joining("&"));
 
-
         String responseCode = vnp_Params.get("vnp_ResponseCode");
         if ("00".equals(responseCode)) {
                 transactionStatusDTO.setStatus("Ok");
@@ -65,7 +57,6 @@ public class VnpayController {
                 transactionStatusDTO.setMessage("Failed");
                 transactionStatusDTO.setData(""); // Bạn có thể đặt dữ liệu cần thiết vào đây
             }
-
 
         return ResponseEntity.status(HttpStatus.OK).body(transactionStatusDTO);
     }

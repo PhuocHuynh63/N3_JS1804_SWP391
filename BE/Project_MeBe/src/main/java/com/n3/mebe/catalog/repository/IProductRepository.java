@@ -19,7 +19,6 @@ public interface IProductRepository extends JpaRepository<Product, Integer> {
     @EntityGraph(attributePaths = {"subCategory", "subCategory.category"})
     List<Product> findAll();
 
-
     boolean existsByName(String name);
 
     Product findByName(String name);
@@ -28,7 +27,6 @@ public interface IProductRepository extends JpaRepository<Product, Integer> {
 
     @Query("SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :name, '%'))")
     List<Product> findProductByName(@Param("name") String name);
-
 
     @Query("SELECT p FROM Product p WHERE p.quantity != 0 ORDER BY p.createAt DESC")
     List<Product> findAllProductByCreatedAtDesc();

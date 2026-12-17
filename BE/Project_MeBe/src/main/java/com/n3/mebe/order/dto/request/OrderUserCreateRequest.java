@@ -1,12 +1,8 @@
 package com.n3.mebe.order.dto.request;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.util.Date;
-
-
-//Day la class cho Guess
+//Day la class cho guest
 @Data
 public class OrderUserCreateRequest {
 
@@ -14,7 +10,6 @@ public class OrderUserCreateRequest {
     private String lastName;
     private String email;
     private String phoneNumber;
-    //địa chỉ của guess
+    //địa chỉ của guest
     private String address;
-
 }

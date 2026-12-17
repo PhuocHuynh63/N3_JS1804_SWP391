@@ -5,7 +5,6 @@ import com.n3.mebe.order.entity.OrderStatus;
 import com.n3.mebe.payment.entity.PaymentMethod;
 import com.n3.mebe.payment.entity.PaymentStatus;
 
-
 import com.n3.mebe.order.dto.request.OrderDetailsRequest;
 import lombok.Data;
 
@@ -14,7 +13,7 @@ import java.util.List;
 @Data
 public class OrderRequest {
 
-    // neu nhu day la GUESS thi se chuyen vao
+    // neu nhu day la guest thi se chuyen vao
     private OrderUserCreateRequest guest;
     //lay userId tu request
     private int userId;
@@ -28,6 +27,4 @@ public class OrderRequest {
     private String note;
     private List<OrderDetailsRequest> item;
     private String transactionReference;
-
-
 }

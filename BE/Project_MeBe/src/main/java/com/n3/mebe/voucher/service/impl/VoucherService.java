@@ -2,7 +2,6 @@ package com.n3.mebe.voucher.service.impl;
 
 import lombok.RequiredArgsConstructor;
 
-
 import com.n3.mebe.voucher.dto.request.VoucherRequest;
 import com.n3.mebe.voucher.dto.response.VoucherResponse;
 import com.n3.mebe.voucher.entity.Voucher;
@@ -22,33 +21,28 @@ import java.util.List;
 @RequiredArgsConstructor
 public class VoucherService implements IVoucherService {
 
-
-    private final IVoucherRepository iVoucherRepository;
+    private final IVoucherRepository voucherRepository;
 
     private final IOrderRepository orderRepository;
 
     private final VoucherMapper voucherMapper;
 
-    // <editor-fold default state="collapsed" desc="get Voucher By Id">
     @Override
     public Voucher getVoucherById(int id) {
-        return iVoucherRepository.findById(id)
+        return voucherRepository.findById(id)
                 .orElseThrow(()-> new AppException(ErrorCode.VOUCHER_NO_EXIST));
     }
-    // </editor-fold>
 
-    // <editor-fold default state="collapsed" desc="get Voucher By Code">
     @Override
     public Voucher getVoucherByCode(String code) {
-        Voucher voucher = iVoucherRepository.findByVoucherCode(code);
+        Voucher voucher = voucherRepository.findByVoucherCode(code);
         if(voucher != null){
             return voucher;
         }else {
             throw new AppException(ErrorCode.VOUCHER_CODE_NO_EXIST);
         }
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Check Used Voucher">
     @Override
     public boolean checkUsedVoucher(String code, int userId) {
         boolean check = orderRepository.existsByVoucherVoucherCodeAndUserUserId(code, userId);
@@ -57,15 +51,7 @@ public class VoucherService implements IVoucherService {
         }else
             return check;
     }
-    // </editor-fold>
 
-
-    /**
-     *  Request from Client
-     *
-     */
-
-    // <editor-fold default state="collapsed" desc="Create Voucher">
     @Override
     public boolean createVoucher(VoucherRequest request) {
         Voucher voucher = new Voucher();
@@ -75,10 +61,10 @@ public class VoucherService implements IVoucherService {
             String code;
             do {
                 code = DataUtils.generateCode(10);
-            } while (iVoucherRepository.existsByVoucherCode(code));
+            } while (voucherRepository.existsByVoucherCode(code));
             request.setCode(code);
         }else {
-            if(iVoucherRepository.existsByVoucherCode(request.getCode())){
+            if(voucherRepository.existsByVoucherCode(request.getCode())){
                 throw new AppException(ErrorCode.VOUCHER_CODE_EXIST);
             }
         }
@@ -96,11 +82,10 @@ public class VoucherService implements IVoucherService {
         Date now = new Date();
         voucher.setCreateAt(now);
         voucher.setUpdateAt(now);
-        iVoucherRepository.save(voucher);
+        voucherRepository.save(voucher);
         return true;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Update Voucher">
     @Override
     public boolean updateVoucher(int id, VoucherRequest request) {
         Voucher voucher = getVoucherById(id);
@@ -112,10 +97,10 @@ public class VoucherService implements IVoucherService {
                 String code;
                 do {
                     code = DataUtils.generateCode(10);
-                } while (iVoucherRepository.existsByVoucherCode(code));
+                } while (voucherRepository.existsByVoucherCode(code));
                 request.setCode(code);
             }else {
-                if(iVoucherRepository.existsByVoucherCode(request.getCode())){
+                if(voucherRepository.existsByVoucherCode(request.getCode())){
                     throw new AppException(ErrorCode.VOUCHER_CODE_EXIST);
                 }
             }
@@ -133,13 +118,12 @@ public class VoucherService implements IVoucherService {
             Date now = new Date();
             voucher.setCreateAt(now);
             voucher.setUpdateAt(now);
-            iVoucherRepository.save(voucher);
+            voucherRepository.save(voucher);
             check = true;
         }
         return check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Set Active">
     @Override
     public boolean setActive(int id, boolean status) {
         boolean check = false;
@@ -148,13 +132,12 @@ public class VoucherService implements IVoucherService {
             voucher.setActive(status);
             Date now = new Date();
             voucher.setUpdateAt(now);
-            iVoucherRepository.save(voucher);
+            voucherRepository.save(voucher);
             check = true;
         }
         return check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Set Public">
     @Override
     public boolean setPublic(int id, boolean status) {
         boolean check = false;
@@ -163,48 +146,39 @@ public class VoucherService implements IVoucherService {
             voucher.setPublic(status);
             Date now = new Date();
             voucher.setUpdateAt(now);
-            iVoucherRepository.save(voucher);
+            voucherRepository.save(voucher);
             check = true;
         }
         return check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Delete Voucher">
     @Override
     public void deleteVoucher(int id) {
-        iVoucherRepository.deleteById(id);
-    }// </editor-fold>
-
-
+        voucherRepository.deleteById(id);
+    }
 
     /**
      *  Response from Client
      *
      */
 
-    // <editor-fold default state="collapsed" desc="get Voucher By Id Response">
     @Override
     public VoucherResponse getVoucherByIdResponse(int id) {
         return voucherMapper.toResponse(getVoucherById(id));
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="get Voucher By Code Response">
     @Override
     public VoucherResponse getVoucherByCodeResponse(String code) {
         return voucherMapper.toResponse(getVoucherByCode(code));
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Search Voucher By Name">
     @Override
     public List<VoucherResponse> searchVoucherByName(String name) {
-        return voucherMapper.toResponseList(iVoucherRepository.searchByName(name));
-    }// </editor-fold>
+        return voucherMapper.toResponseList(voucherRepository.searchByName(name));
+    }
 
-    // <editor-fold default state="collapsed" desc="get List Voucher Response All">
     @Override
     public List<VoucherResponse> getListVoucherResponseAll() {
-        return voucherMapper.toResponseList(iVoucherRepository.findAll());
-    }// </editor-fold>
-
-
+        return voucherMapper.toResponseList(voucherRepository.findAll());
+    }
 }

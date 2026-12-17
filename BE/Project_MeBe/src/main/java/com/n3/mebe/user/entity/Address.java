@@ -30,6 +30,4 @@ public class Address {
 
     @Column(name = "[address]")
     private String address;
-
-
 }

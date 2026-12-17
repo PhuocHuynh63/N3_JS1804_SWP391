@@ -9,7 +9,6 @@ import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -24,6 +23,4 @@ public class UserUpdateForAdminRequest {
     private String phoneNumber;
     private UserRole role;
     private int point;
-
-
 }

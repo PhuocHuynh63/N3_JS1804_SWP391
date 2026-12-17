@@ -10,5 +10,4 @@ public class PaymentResponse {
     private String URL;
     private String paymentID;
     private String orderRequestId;
-
 }

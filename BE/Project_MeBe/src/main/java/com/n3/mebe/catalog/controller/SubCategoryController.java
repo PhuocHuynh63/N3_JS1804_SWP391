@@ -3,14 +3,10 @@ package com.n3.mebe.catalog.controller;
 import lombok.RequiredArgsConstructor;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.n3.mebe.catalog.dto.request.CategoryRequest;
-import com.n3.mebe.catalog.dto.request.ProductRequest;
 import com.n3.mebe.catalog.dto.request.SubCategoryRequest;
 import com.n3.mebe.shared.dto.ResponseData;
-import com.n3.mebe.catalog.dto.response.CategoryResponse;
 import com.n3.mebe.catalog.dto.response.SubCategoryResponse;
 import com.n3.mebe.catalog.service.ISubCategoryService;
-import com.n3.mebe.catalog.service.impl.SubCategoryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +22,6 @@ import java.util.List;
 public class SubCategoryController  {
 
     private final ISubCategoryService subCategoryService;
-
 
     @PostMapping(value = "/create_sub_cate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> createCategory(
@@ -93,7 +88,6 @@ public class SubCategoryController  {
         return ResponseEntity.status(responseData.getStatus()).body(responseData);
     }
 
-
     /**
      * Response from client
      *
@@ -104,22 +98,18 @@ public class SubCategoryController  {
         return subCategoryService.getSubCategoriesResponse();
     }
 
-    // get list SubCate bu Cate name
     @GetMapping("/list/{cate}")
     List<SubCategoryResponse> listByNameCategory(@PathVariable("cate") String cate) {
         return subCategoryService.getSubCategoriesResponse(cate);
     }
 
-    // get SubCate by slug
     @GetMapping("/{slug}")
     List<SubCategoryResponse> getSubCategoryBySlug(@PathVariable("slug") String slug) {
         return subCategoryService.getSubCategoriesBySlug(slug);
     }
 
-    //get SubCate by Id
     @GetMapping("/sub_cateId={id}")
     SubCategoryResponse getCategoryByID(@PathVariable("id") int subCateId) {
         return subCategoryService.getSubCategoriesByIdResponse(subCateId);
     }
-
 }

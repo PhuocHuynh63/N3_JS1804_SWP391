@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -27,6 +26,4 @@ public class UserCreateForAdminRequest {
     private UserRole role;
     private int point;
     private UserStatus status;
-
-
 }

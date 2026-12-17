@@ -11,5 +11,4 @@ public class UpdateAddressRequest {
 
     private String title;
     private String address;
-
 }

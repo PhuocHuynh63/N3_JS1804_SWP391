@@ -50,17 +50,4 @@ public class LoginService implements ILoginService {
         }
         return null;
     }
-
-//
-//    @Override
-//    public boolean checkLogin(String userName, String password) {
-//        if (userName == null || password == null) {
-//            return false;
-//        }else if (userName.equals("user1") && password.equals("123")){
-//            return true;
-//        }else{
-//            return false;
-//        }
-//    }
-
 }

@@ -5,11 +5,7 @@ import com.n3.mebe.order.entity.OrderStatus;
 import com.n3.mebe.payment.entity.PaymentMethod;
 import com.n3.mebe.payment.entity.PaymentStatus;
 
-
-import com.n3.mebe.user.entity.User;
 import com.n3.mebe.voucher.dto.response.VoucherResponse;
-import jakarta.persistence.Column;
-import lombok.Builder;
 import lombok.Data;
 
 import java.util.Date;
@@ -35,5 +31,4 @@ public class OrderResponse {
     private String note;
     private Date createdAt;
     private Date updatedAt;
-    
 }

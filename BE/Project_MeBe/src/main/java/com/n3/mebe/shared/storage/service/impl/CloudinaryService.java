@@ -1,6 +1,7 @@
 package com.n3.mebe.shared.storage.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.api.ApiResponse;
@@ -15,14 +16,12 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Map;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CloudinaryService implements ICloudinaryService {
 
     private final Cloudinary cloudinary;
-
-
-
 
     @Override
     public String saveFileToFolder(MultipartFile file, String folder) {
@@ -38,8 +37,7 @@ public class CloudinaryService implements ICloudinaryService {
                     ));
             return (String) uploadResult.get("url");
         } catch (IOException e) {
-            e.printStackTrace();
-            System.out.println("Error save file: " + e.getMessage());
+            log.error("Upload file lên Cloudinary thất bại", e);
         }
         return null;
     }
@@ -63,10 +61,9 @@ public class CloudinaryService implements ICloudinaryService {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Dọn ảnh Cloudinary thất bại", e);
         }
     }
-
 
     @Scheduled(cron = "0 0 0 * * ?", zone = "Asia/Ho_Chi_Minh") // Chạy vào nửa đêm mỗi ngày theo giờ Hồ Chí Minh
     public void cleanupOldImagesAvatar() {
@@ -85,12 +82,11 @@ public class CloudinaryService implements ICloudinaryService {
                 if (new Date().getTime() - createdAt.getTime() > 2 * 60 * 1000L) {
                     // Xóa hình ảnh
                     cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
-                    System.out.println("Deleted image with public ID: " + publicId);
+                    log.info("Đã xóa ảnh Cloudinary publicId={}", publicId);
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Dọn ảnh Cloudinary thất bại", e);
         }
     }
-
 }

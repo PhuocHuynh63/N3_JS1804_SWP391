@@ -4,13 +4,11 @@ import java.math.BigDecimal;
 import com.n3.mebe.catalog.entity.Product;
 import com.n3.mebe.user.entity.User;
 
-
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
-
 
 @Entity
 @Getter
@@ -48,5 +46,4 @@ public class WishList {
 
     @Column(name = "updated_at")
     private Date updatedAt;
-
 }

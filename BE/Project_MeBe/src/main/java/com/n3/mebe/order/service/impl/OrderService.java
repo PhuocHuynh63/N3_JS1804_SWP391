@@ -5,7 +5,6 @@ import com.n3.mebe.order.entity.OrderStatus;
 import com.n3.mebe.payment.entity.PaymentStatus;
 import lombok.RequiredArgsConstructor;
 
-
 import com.n3.mebe.order.dto.request.CancelOrderRequest;
 import com.n3.mebe.order.dto.request.OrderRefundRequest;
 import com.n3.mebe.order.dto.request.OrderRequest;
@@ -59,7 +58,7 @@ public class OrderService implements IOrderService {
 
     private final IAddressRepository addressRepository;
 
-    private final IUserRepository iUserRepository;
+    private final IUserRepository userRepository;
 
     private final UserService userService;
 
@@ -77,19 +76,16 @@ public class OrderService implements IOrderService {
 
     private final OrderMapper orderMapper;
 
-
     @Override
     public Order getOrder(int orderId) {
         return orderRepository.findById(orderId)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NO_EXIST));
     }
 
-
     private OrderUserResponse resolveOrderUser(Order order) {
         return order.getUser() != null ? userMapper.toOrderUserResponse(order.getUser()) : null;
     }
 
-    // <editor-fold default state="collapsed" desc="save OrderDetails">
     private void saveOrderDetails(List<OrderDetailsRequest> items, Order order) {
         for (OrderDetailsRequest item : items) {
             OrderDetail orderDetail = new OrderDetail();
@@ -107,18 +103,16 @@ public class OrderService implements IOrderService {
             orderDetail.setSalePrice(item.getSalePrice());
             orderDetailsRepository.save(orderDetail);
         }
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="save Guess User Address">
-    private void saveGuessUserAddress(OrderRequest orderRequest, User user) {
+    private void saveGuestAddress(OrderRequest orderRequest, User user) {
         Address address = new Address();
         address.setUser(user);
         address.setTitle("Address");
         address.setAddress(orderRequest.getGuest().getAddress());
-        addressRepository.save(address); // Save Address for guess user
-    }// </editor-fold>
+        addressRepository.save(address); // Save Address for guest user
+    }
 
-    // <editor-fold default state="collapsed" desc="cancelOrderDetails">
     private void cancelOrderDetails(List<OrderDetail> items) {
         for (OrderDetail item : items) {
 
@@ -132,16 +126,8 @@ public class OrderService implements IOrderService {
             product.setStatus(ProductStatus.IN_STOCK);
             productRepository.save(product);
     }
-    }// </editor-fold>
+    }
 
-
-
-    /**
-     *  Request from Client
-     *
-     */
-
-    // <editor-fold default state="collapsed" desc="Create Orders">
     @Override
     @Transactional
     public boolean createOrder(OrderRequest orderRequest) {
@@ -152,7 +138,7 @@ public class OrderService implements IOrderService {
 
         // Neu khong phai la guest thi kiem User bang ID
         if (orderRequest.getGuest() != null){
-            // lay guess tu request
+            // lay guest tu request
             order.setUser(null);
             order.setFirstName(orderRequest.getGuest().getFirstName());
             order.setLastName(orderRequest.getGuest().getLastName());
@@ -167,7 +153,6 @@ public class OrderService implements IOrderService {
             order.setPhoneNumber(user.getPhoneNumber());
         }
 
-
         // Chỉ chấp nhận trạng thái ban đầu "Chờ xác nhận" (COD) hoặc "Đang được xử lý" (VNPay)
         if (orderRequest.getStatus() == OrderStatus.PENDING_CONFIRMATION
                 || orderRequest.getStatus() == OrderStatus.PROCESSING) {
@@ -175,14 +160,13 @@ public class OrderService implements IOrderService {
         }
         //   order.setVoucher(); --> chua them vao
 
-
-        String code_order;
+        String orderCode;
         do {
-            code_order = DataUtils.generateCode(8);
-        } while (orderRepository.existsByOrderCode(code_order));
+            orderCode = DataUtils.generateCode(8);
+        } while (orderRepository.existsByOrderCode(orderCode));
         // Mỗi đơn hàng có 1 code riêng
-        order.setOrderCode(code_order);
-        
+        order.setOrderCode(orderCode);
+
         order.setShipAddress(orderRequest.getShipAddress());
         order.setTotalAmount(orderRequest.getTotalAmount());
         order.setOrderType(orderRequest.getOrderType());
@@ -200,11 +184,9 @@ public class OrderService implements IOrderService {
         sendMailService.createSendEmailVerifyOrder(order);
         check = true;
 
-
         return check;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Update Orders">
     @Override
     @Transactional
     public OrderResponse updateOrder(int orId, OrderRequest orderRequest) {
@@ -235,9 +217,8 @@ public class OrderService implements IOrderService {
 
         Order saved = orderRepository.save(order);
         return orderMapper.toResponse(saved, resolveOrderUser(saved));
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="refund Orders">
     @Override
     @Transactional
     public OrderResponse refundOrder(OrderRefundRequest request) {
@@ -245,7 +226,6 @@ public class OrderService implements IOrderService {
         if (order == null) {
             throw new AppException(ErrorCode.ORDER_NO_EXIST);
         }
-
 
         //   order.setVoucher(); --> chua them vao
         order.setStatus(OrderStatus.REFUNDED);
@@ -259,9 +239,8 @@ public class OrderService implements IOrderService {
         saveOrderDetails(request.getOrderDetails() , order);
         Order saved = orderRepository.save(order);
         return orderMapper.toResponse(saved, resolveOrderUser(saved));
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Cancel Order">
     @Override
     @Transactional
     public String cancelOrder(int orderId, CancelOrderRequest request) {
@@ -281,7 +260,6 @@ public class OrderService implements IOrderService {
             order.setNote(request.getNote());
             List<OrderDetail> orderDetails = orderDetailsRepository.findByOrderOrderId(orderId);
 
-
             cancelOrderDetails(orderDetails);
             Date now = new Date();
             order.setUpdatedAt(now);
@@ -290,14 +268,11 @@ public class OrderService implements IOrderService {
         }
         return msg;
     }
-    // </editor-fold>
-
 
     @Override
     public void deleteOrder(String orderId) {
     }
 
-    // <editor-fold default state="collapsed" desc="set Status Order">
     @Override
     public String setStatusOrder(OrderStatusRequest request) {
        Order order = getOrder(request.getOrderId());
@@ -321,17 +296,13 @@ public class OrderService implements IOrderService {
        orderRepository.save(order);
 
        return "Update status " + request.getStatus().getLabel() + " thành công";
-    }// </editor-fold>
-
-
-
+    }
 
     /**
      *  Response from Client
      *
      */
 
-    // <editor-fold default state="collapsed" desc="Get List Orders">
     @Override
     public List<OrderResponse> getOrdersList() {
         List<Order> list = orderRepository.findAll();
@@ -340,9 +311,8 @@ public class OrderService implements IOrderService {
             orderResponseList.add(orderMapper.toResponse(order, resolveOrderUser(order)));
         }
         return orderResponseList;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get List Orders Email">
     @Override
     public List<OrderResponse> getOrdersListEmail(String email) {
         List<Order> list = orderRepository.findByUserEmail(email);
@@ -351,25 +321,22 @@ public class OrderService implements IOrderService {
             orderResponseList.add(orderMapper.toResponse(order, resolveOrderUser(order)));
         }
         return orderResponseList;
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get List Orders Phone">
     @Override
     public List<OrderResponse> getOrdersListPhone(String phone) {
         return orderRepository.findByUserPhoneNumber(phone)
                 .stream()
                 .map(order -> orderMapper.toResponse(order, resolveOrderUser(order)))
                 .toList(); // Dùng .collect(Collectors.toList()) nếu bạn đang dùng Java bản cũ hơn 16
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get Order by orderId">
     @Override
     public OrderResponse getOrderResponse(int orId) {
         Order order = getOrder(orId);
         return orderMapper.toResponse(order, resolveOrderUser(order));
-    }// </editor-fold>
+    }
 
-    // <editor-fold default state="collapsed" desc="Get Order Code Response">
     @Override
     public OrderResponse getOrderCodeResponse(String code) {
         if(!orderRepository.existsByOrderCode(code)){
@@ -377,7 +344,5 @@ public class OrderService implements IOrderService {
         }
         Order order = orderRepository.findByOrderCode(code);
         return orderMapper.toResponse(order, resolveOrderUser(order));
-    }// </editor-fold>
-
-
+    }
 }

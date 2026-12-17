@@ -2,7 +2,6 @@ package com.n3.mebe.voucher.dto.response;
 
 import java.math.BigDecimal;
 
-
 import lombok.Data;
 
 import java.util.Date;
@@ -24,5 +23,4 @@ public class VoucherResponse {
     private Date endDate;
     private Date createAt;
     private Date updateAt;
-
 }

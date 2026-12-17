@@ -10,7 +10,6 @@ import java.util.Random;
 
 public class DataUtils {
 
-
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     public static String encodeToBase64UrlSafe(Object obj) throws JsonProcessingException {
@@ -23,7 +22,6 @@ public class DataUtils {
         String jsonString = new String(decodedBytes, StandardCharsets.UTF_8);
         return objectMapper.readValue(jsonString, clazz);
     }
-
 
     public static String generateTempPwd(int length) {
         String numbers = "0123456789";
@@ -49,5 +47,4 @@ public class DataUtils {
         String otpCode = new String(otp);
         return otpCode;
     }
-
 }
